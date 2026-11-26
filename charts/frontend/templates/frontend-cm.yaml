@@ -8,7 +8,7 @@ data:
         listen 80;
         
         # Kubernetes internal DNS resolver
-        resolver 10.96.0.10 valid=5s;
+        resolver 10.43.0.10 valid=5s;
 
         location / {
             root /usr/share/nginx/html;
