@@ -53,6 +53,7 @@ jobs:
           go test -v ./...
 
   build-images:
+    needs: test-logic # This is our "Quality Gate"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
