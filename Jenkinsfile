@@ -13,6 +13,7 @@ pipeline {
     environment {
         IMAGE_TAG = "${env.BUILD_NUMBER}"
         REGISTRY_URL = "192.168.56.12:5000"
+        RELEASE_NAME = "demo"
     }
     stages {
         stage('Test the API') {
