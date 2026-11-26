@@ -19,20 +19,13 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: '3.12'
-
-      - name: Install dependencies
+      - name: Install dependencies & Run Unit Tests
         run: |
           cd services/api
-          pip install pytest redis flask
-
-      - name: Run Unit Tests
-        run: |
-          cd services/api
-          python3 -m pytest tests/test_app.py
+          python3 -m venv .venv
+          . .venv/bin/activate
+          pip install --no-cache-dir pytest redis flask
+          python -m pytest tests/test_app.py
 
   build-images:
     needs: test-logic # This is our "Quality Gate"
