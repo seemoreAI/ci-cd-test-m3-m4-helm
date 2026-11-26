@@ -1,9 +1,9 @@
 apiVersion: v1
 kind: Pod
 metadata:
-  name: {{ .Release.Name }}-api
+  name: {{ .Values.global.appPrefix }}-api
   labels:
-    app: {{ .Release.Name }}-task-manager
+    app: {{ .Values.global.appPrefix }}-task-manager
     service: api
 spec:
   containers:
@@ -18,10 +18,10 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ .Release.Name }}-api
+  name: {{ .Values.global.appPrefix }}-api
 spec:
   selector:
-    app: {{ .Release.Name }}-task-manager
+    app: {{ .Values.global.appPrefix }}-task-manager
     service: api
   ports:
     - protocol: TCP

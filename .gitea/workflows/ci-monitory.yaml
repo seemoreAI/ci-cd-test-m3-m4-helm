@@ -112,6 +112,6 @@ jobs:
         run: |
           hash=${{ gitea.sha }}
           export MONITOR_TAG=${hash::10}
-          helm upgrade --install ${{ env.RELEASE_NAME }} ./charts/monitor  --reuse-values --set monitor.tag=$MONITOR_TAG --atomic --timeout 5m --wait 
+          helm upgrade --install ${{ env.RELEASE_NAME }}-monitor ./charts/monitor  --reuse-values --set monitor.tag=$MONITOR_TAG --atomic --timeout 5m --wait 
 
 

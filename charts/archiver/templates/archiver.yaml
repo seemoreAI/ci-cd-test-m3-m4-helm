@@ -1,9 +1,9 @@
 apiVersion: v1
 kind: Pod
 metadata:
-  name: {{ .Release.Name }}-archiver
+  name: {{ .Values.global.appPrefix }}-archiver
   labels:
-    app: {{ .Release.Name }}-task-manager
+    app: {{ .Values.global.appPrefix }}-task-manager
     service: archiver
 spec:
   containers:
@@ -11,4 +11,4 @@ spec:
     image: {{ .Values.global.registry }}/task-manager-archiver:{{ .Values.archiver.tag }}
     env:
     - name: REDIS_HOST
-      value: "{{ .Release.Name }}-db"
+      value: "{{ .Values.global.appPrefix }}-db"

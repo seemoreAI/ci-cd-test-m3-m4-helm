@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: {{ .Release.Name }}-frontend-cm
+  name: {{ .Values.global.appPrefix }}-frontend-cm
 data:
   default.conf: |
     server {

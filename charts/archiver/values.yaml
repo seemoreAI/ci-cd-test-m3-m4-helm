@@ -1,5 +1,6 @@
 # values.yaml
 global:
+  appPrefix: demo
   registry: "192.168.56.12:5000"
 
   

@@ -83,5 +83,5 @@ jobs:
         run: |
           hash=${{ gitea.sha }}
           export FRONTEND_TAG=${hash::10}
-          helm upgrade --install ${{ env.RELEASE_NAME }} ./charts/frontend  --reuse-values --set frontend.tag=$FRONTEND_TAG --atomic --timeout 5m --wait 
+          helm upgrade --install ${{ env.RELEASE_NAME }}-frontend ./charts/frontend  --reuse-values --set frontend.tag=$FRONTEND_TAG --atomic --timeout 5m --wait 
 

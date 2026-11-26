@@ -1,9 +1,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ .Release.Name }}-db
+  name: {{ .Values.global.appPrefix }}-db
   labels:
-    app: {{ .Release.Name }}-task-manager
+    app: {{ .Values.global.appPrefix }}-task-manager
     service: db
 spec:
   replicas: 1
@@ -11,12 +11,12 @@ spec:
     type: Recreate
   selector:
     matchLabels:
-      app: {{ .Release.Name }}-task-manager
+      app: {{ .Values.global.appPrefix }}-task-manager
       service: db
   template:
     metadata:
       labels:
-        app: {{ .Release.Name }}-task-manager
+        app: {{ .Values.global.appPrefix }}-task-manager
         service: db
     spec:
       containers:
@@ -28,10 +28,10 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ .Release.Name }}-db
+  name: {{ .Values.global.appPrefix }}-db
 spec:
   selector:
-    app: {{ .Release.Name }}-task-manager
+    app: {{ .Values.global.appPrefix }}-task-manager
     service: db
   ports:
     - protocol: TCP

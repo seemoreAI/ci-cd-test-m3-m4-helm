@@ -1,15 +1,15 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ .Release.Name }}-frontend
+  name: {{ .Values.global.appPrefix }}-frontend
   labels:
-    app: {{ .Release.Name }}-task-manager
+    app: {{ .Values.global.appPrefix }}-task-manager
     service: frontend
 spec:
   replicas: {{ .Values.frontend.replicaCount }}
   selector:
     matchLabels:
-      app: {{ .Release.Name }}-task-manager
+      app: {{ .Values.global.appPrefix }}-task-manager
       service: frontend
   strategy:
     type: RollingUpdate
@@ -19,7 +19,7 @@ spec:
   template:
     metadata:
       labels:
-        app: {{ .Release.Name }}-task-manager
+        app: {{ .Values.global.appPrefix }}-task-manager
         service: frontend
     spec:
       containers:
@@ -41,10 +41,10 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ .Release.Name }}-frontend
+  name: {{ .Values.global.appPrefix }}-frontend
 spec:
   selector:
-    app: {{ .Release.Name }}-task-manager
+    app: {{ .Values.global.appPrefix }}-task-manager
     service: frontend
   ports:
     - protocol: TCP
