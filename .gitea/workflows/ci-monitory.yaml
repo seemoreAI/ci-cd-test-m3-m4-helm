@@ -40,9 +40,13 @@ jobs:
           cache: true
 
       - name: Run Go Tests
-        env:          
-          REDIS_HOST: 192.168.56.12
+        env:
+          REDIS_HOST: 127.0.0.1
         run: |
+          kubectl port-forward "pod/${{ env.RELEASE_NAME }}-db" 6379:6379 >/dev/null 2>&1 &
+          PF_PID=$!
+          trap 'kill $PF_PID >/dev/null 2>&1 || true' EXIT
+          sleep 2
           cd services/monitor
           go mod tidy
           go get github.com/stretchr/testify/assert
