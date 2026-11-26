@@ -57,10 +57,9 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Deploy Docker Compose
+      - name: Deploy
         run: |
           hash=${{env.GITHUB_SHA}}
           export FRONTEND_TAG=${hash::10}
-          echo "Using tag $FRONTEND_TAG"
-          docker compose -f infrastructure/docker-compose.yaml up -d --no-deps frontend
-
+          kubectl set image deployment/task-manager-frontend frontend=${{ env.DOCKER_REGISTRY_URL }}/${{ env.DOCKER_IMAGE_NAME }}:$FRONTEND_TAG
+          kubectl rollout status deployment/task-manager-frontend --timeout=60s
