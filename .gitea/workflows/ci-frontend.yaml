@@ -1,7 +1,7 @@
 env:
   DOCKER_REGISTRY_URL: 192.168.56.12:5000
   DOCKER_IMAGE_NAME: task-manager-frontend
-
+  RELEASE_NAME: demo
 name: Task Manager Frontend Image
 run-name: ${{ gitea.actor }} is building the Frontend image
 on:
@@ -56,12 +56,9 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
-
-      - name: Deploy
+      - name: Deploy Helm Chart
         run: |
           hash=${{ gitea.sha }}
           export FRONTEND_TAG=${hash::10}
-          MSG="Deploy #${{ gitea.run_number }} - Commit: ${{ gitea.sha }} by ${{ gitea.actor }}"
-          kubectl set image deployment/task-manager-frontend frontend=${{ env.DOCKER_REGISTRY_URL }}/${{ env.DOCKER_IMAGE_NAME }}:$FRONTEND_TAG
-          kubectl annotate deployment/task-manager-frontend kubernetes.io/change-cause="$MSG" --overwrite
-          kubectl rollout status deployment/task-manager-frontend --timeout=60s
+          helm upgrade --install ${{ env.RELEASE_NAME }} ./charts/task-manager  --reuse-values --set frontend.tag=$FRONTEND_TAG --atomic --timeout 5m --wait
+
