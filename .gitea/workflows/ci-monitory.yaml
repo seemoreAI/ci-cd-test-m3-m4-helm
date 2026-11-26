@@ -92,6 +92,7 @@ jobs:
             ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
   deploy-service:
+    needs: build-images
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
