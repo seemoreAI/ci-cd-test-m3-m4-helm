@@ -43,10 +43,21 @@ jobs:
         env:
           REDIS_HOST: 127.0.0.1
         run: |
-          kubectl port-forward "pod/${{ env.RELEASE_NAME }}-db" 6379:6379 >/dev/null 2>&1 &
+          kubectl port-forward "svc/${{ env.RELEASE_NAME }}-db" 6379:6379 >/tmp/pf.log 2>&1 &
           PF_PID=$!
-          trap 'kill $PF_PID >/dev/null 2>&1 || true' EXIT
-          sleep 2
+          trap 'kill $PF_PID >/dev/null 2>&1 || true; cat /tmp/pf.log; rm -f /tmp/pf.log' EXIT
+
+          for i in $(seq 1 15); do
+            if ! kill -0 "$PF_PID" 2>/dev/null; then
+              echo "port-forward exited early:"
+              exit 1
+            fi
+            if nc -z 127.0.0.1 6379 2>/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+
           cd services/monitor
           go mod tidy
           go get github.com/stretchr/testify/assert
