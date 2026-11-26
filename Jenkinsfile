@@ -27,6 +27,7 @@ pipeline {
                     image 'python:3.12-slim'
                     // This ensures the container runs as the same user as Jenkins 
                     // to avoid permission issues with the workspace
+                    // small change to test
                     args '-u root' 
                 }
             }
