@@ -3,6 +3,9 @@ pipeline {
     {
         label 'docker'
     }
+    parameters {  
+        booleanParam(name: 'FORCE_ALL', defaultValue: false, description: 'Force the execution of every step as if there was a change')  
+    }  
     environment {
         IMAGE_TAG = "${env.BUILD_NUMBER}"
         REGISTRY_URL = "192.168.56.12:5000"
@@ -10,7 +13,10 @@ pipeline {
     stages {
         stage('Test the API') {
             when { 
-                changeset "services/api/**" 
+                anyOf {
+                    changeset "services/api/**" 
+                    expression { return params.FORCE_ALL }
+                }
             }
             agent {
                 docker {
@@ -32,7 +38,10 @@ pipeline {
         }
         stage('Build the API') {
             when { 
-                changeset "services/api/**" 
+                anyOf {
+                    changeset "services/api/**" 
+                    expression { return params.FORCE_ALL }
+                }
             }
             steps {
                 sh '''
@@ -44,8 +53,12 @@ pipeline {
         }
         stage('Build the Archiver') {
             when { 
-                changeset "services/archiver/**" 
+                anyOf {
+                    changeset "services/archiver/**" 
+                    expression { return params.FORCE_ALL }
+                }
             }
+
             steps {
                 sh '''
 				cd services/archiver
@@ -56,8 +69,12 @@ pipeline {
         }
         stage('Build the Frontend') {
             when { 
-                changeset "services/frontend/**" 
+                anyOf {
+                    changeset "services/frontend/**" 
+                    expression { return params.FORCE_ALL }
+                }
             }
+
             steps {
                 sh '''
 				cd services/frontend
@@ -68,8 +85,12 @@ pipeline {
         }
         stage('Build the Monitor') {
             when { 
-                changeset "services/monitor/**" 
+                anyOf {
+                    changeset "services/monitor/**" 
+                    expression { return params.FORCE_ALL }
+                }
             }
+
             steps {
                 sh '''
 				cd services/monitor
@@ -78,6 +99,24 @@ pipeline {
 				'''
             }
         }
+
+        stage('Deploy the Frontend') {
+            when { 
+                anyOf {
+                    changeset "services/frontend/**" 
+                    expression { return params.FORCE_ALL }
+                }
+            }
+
+            steps {
+                sh '''
+                cd infrastructure
+                export FRONTEND_TAG=${IMAGE_TAG}
+                docker compose up -d --no-deps frontend
+                '''
+            }
+        }
+
         stage('Clean')
         {
             steps
