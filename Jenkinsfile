@@ -5,6 +5,10 @@ pipeline {
     }
     parameters {  
         booleanParam(name: 'FORCE_ALL', defaultValue: false, description: 'Force the execution of every step as if there was a change')  
+        booleanParam(name: 'FORCE_FRONTEND', defaultValue: false, description: 'Force the execution of every step related to Frontend as if there was a change')  
+        booleanParam(name: 'FORCE_ARCHIVER', defaultValue: false, description: 'Force the execution of every step related to Archiver as if there was a change')  
+        booleanParam(name: 'FORCE_MONITOR', defaultValue: false, description: 'Force the execution of every step related to Monitor as if there was a change')  
+        booleanParam(name: 'FORCE_API', defaultValue: false, description: 'Force the execution of every step related to API as if there was a change')
     }  
     environment {
         IMAGE_TAG = "${env.BUILD_NUMBER}"
@@ -15,7 +19,7 @@ pipeline {
             when { 
                 anyOf {
                     changeset "services/api/**" 
-                    expression { return params.FORCE_ALL }
+                    expression { return params.FORCE_ALL || params.FORCE_API }
                 }
             }
             agent {
@@ -40,7 +44,7 @@ pipeline {
             when { 
                 anyOf {
                     changeset "services/api/**" 
-                    expression { return params.FORCE_ALL }
+                    expression { return params.FORCE_ALL || params.FORCE_API }
                 }
             }
             steps {
@@ -55,7 +59,7 @@ pipeline {
             when { 
                 anyOf {
                     changeset "services/archiver/**" 
-                    expression { return params.FORCE_ALL }
+                    expression { return params.FORCE_ALL || params.FORCE_ARCHIVER }
                 }
             }
 
@@ -71,7 +75,7 @@ pipeline {
             when { 
                 anyOf {
                     changeset "services/frontend/**" 
-                    expression { return params.FORCE_ALL }
+                    expression { return params.FORCE_ALL || params.FORCE_FRONTEND }
                 }
             }
 
@@ -87,7 +91,7 @@ pipeline {
             when { 
                 anyOf {
                     changeset "services/monitor/**" 
-                    expression { return params.FORCE_ALL }
+                    expression { return params.FORCE_ALL || params.FORCE_MONITOR}
                 }
             }
 
@@ -104,17 +108,20 @@ pipeline {
             when { 
                 anyOf {
                     changeset "services/frontend/**" 
-                    expression { return params.FORCE_ALL }
+                    expression { return params.FORCE_ALL || params.FORCE_FRONTEND }
                 }
             }
 
+           
             steps {
                 sh '''
-                cd infrastructure
-                export FRONTEND_TAG=${IMAGE_TAG}
-                docker compose up -d --no-deps frontend
+                MSG="Depl. #${BUILD_NUMBER} - Commit: ${GIT_COMMIT} - ${BUILD_TAG}"
+                kubectl set image deployment/task-manager-frontend frontend=${REGISTRY_URL}/task-manager-frontend:${IMAGE_TAG}
+                kubectl annotate deployment/task-manager-frontend kubernetes.io/change-cause="$MSG" --overwrite
+                kubectl rollout status deployment/task-manager-frontend --timeout=60s
                 '''
             }
+
         }
 
         stage('Clean')
