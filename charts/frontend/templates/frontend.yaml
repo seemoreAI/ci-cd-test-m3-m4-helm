@@ -34,7 +34,7 @@ spec:
       volumes:
         - name: nginx-config
           configMap:
-            name: {{ .Release.Name }}-frontend-cm
+            name: {{ .Values.global.appPrefix }}-frontend-cm
 
           
 ---
