@@ -112,14 +112,9 @@ pipeline {
                     expression { return params.FORCE_ALL || params.FORCE_FRONTEND }
                 }
             }
-
-           
             steps {
                 sh '''
-                MSG="Depl. #${BUILD_NUMBER} - Commit: ${GIT_COMMIT} - ${BUILD_TAG}"
-                kubectl set image deployment/task-manager-frontend frontend=${REGISTRY_URL}/task-manager-frontend:${IMAGE_TAG}
-                kubectl annotate deployment/task-manager-frontend kubernetes.io/change-cause="$MSG" --overwrite
-                kubectl rollout status deployment/task-manager-frontend --timeout=60s
+                helm upgrade --install ${RELEASE_NAME} ./charts/task-manager --reuse-values --set frontend.tag=${IMAGE_TAG} --atomic --timeout 5m --wait
                 '''
             }
 
