@@ -17,13 +17,13 @@ data:
 
         location /api/python/ {
             rewrite ^/api/python/(.*) /$1 break;
-            proxy_pass http://{{ .Release.Name }}-api:5000;
+            proxy_pass http://{{ .Values.global.appPrefix }}-api:5000;
             proxy_method $request_method;
         }
 
         location /api/go/ {
             rewrite ^/api/go/(.*) /$1 break;
-            proxy_pass http://{{ .Release.Name }}-monitor:8080;
+            proxy_pass http://{{ .Values.global.appPrefix }}-monitor:8080;
         }
     }
 
