@@ -1,7 +1,7 @@
 env:
   DOCKER_REGISTRY_URL: 192.168.56.12:5000
   DOCKER_IMAGE_NAME: task-manager-api
-
+  RELEASE_NAME: demo
 name: Task Manager API Image
 run-name: ${{ gitea.actor }} is building the API image
 on:
@@ -73,3 +73,15 @@ jobs:
           tags: |
             ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+  deploy-service:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+      - name: Deploy Helm Chart
+        run: |
+          hash=${{ gitea.sha }}
+          export API_TAG=${hash::10}
+          helm upgrade --install ${{ env.RELEASE_NAME }} ./charts/task-manager  --reuse-values --set api.tag=$API_TAG --rollback-on-failure --timeout 5m 
+
+

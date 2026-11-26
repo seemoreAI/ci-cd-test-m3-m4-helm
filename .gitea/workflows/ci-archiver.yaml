@@ -1,7 +1,7 @@
 env:
   DOCKER_REGISTRY_URL: 192.168.56.12:5000
   DOCKER_IMAGE_NAME: task-manager-archiver
-
+  RELEASE_NAME: demo
 name: Task Manager Archiver Image
 run-name: ${{ gitea.actor }} is building the Archiver image
 on:
@@ -13,6 +13,25 @@ on:
   workflow_dispatch:
 
 jobs:
+
+  test-logic:
+    runs-on: ubuntu-latest  
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+
+      - name: Run Maven Tests
+        run: |
+          cd services/archiver 
+          ./mvnw test
+          
   build-images:
     runs-on: ubuntu-latest
     steps:
@@ -51,3 +70,15 @@ jobs:
           tags: |
             ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+  deploy-service:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+      - name: Deploy Helm Chart
+        run: |
+          hash=${{ gitea.sha }}
+          export ARCHIVER_TAG=${hash::10}
+          helm upgrade --install ${{ env.RELEASE_NAME }} ./charts/task-manager  --reuse-values --set archiver.tag=$ARCHIVER_TAG --rollback-on-failure --timeout 5m 
+
+

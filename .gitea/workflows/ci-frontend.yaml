@@ -13,6 +13,27 @@ on:
   workflow_dispatch:
 
 jobs:
+
+  test-logic:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Run frontend smoke test
+        run: |
+          set -eu
+          image="task-manager-frontend-test:${{ github.run_id }}"
+          docker build -t "$image" ./services/frontend
+          container=$(docker run -d --add-host api:127.0.0.1 --add-host monitor:127.0.0.1 "$image")
+          tester=$(docker create --network "container:$container" \
+            alpine:3.20 sh -c 'apk add --no-cache curl && sh /tests/smoke_test.sh')
+          trap 'docker rm -f "$tester" "$container" >/dev/null 2>&1 || true; docker image rm "$image" >/dev/null 2>&1 || true' EXIT
+          docker cp ./services/frontend/test "$tester":/tests
+          docker start -a "$tester"
+
+
   build-images:
     runs-on: ubuntu-latest
     steps:
@@ -60,5 +81,5 @@ jobs:
         run: |
           hash=${{ gitea.sha }}
           export FRONTEND_TAG=${hash::10}
-          helm upgrade --install ${{ env.RELEASE_NAME }} ./charts/task-manager  --reuse-values --set frontend.tag=$FRONTEND_TAG --atomic --timeout 5m --wait
+          helm upgrade --install ${{ env.RELEASE_NAME }} ./charts/task-manager  --reuse-values --set frontend.tag=$FRONTEND_TAG --rollback-on-failure --timeout 5m 
 
