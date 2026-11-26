@@ -1,0 +1,9 @@
+# values.yaml
+global:
+  registry: "192.168.56.12:5000"
+  
+  
+frontend:
+  replicaCount: 3
+  tag: "latest"
+  

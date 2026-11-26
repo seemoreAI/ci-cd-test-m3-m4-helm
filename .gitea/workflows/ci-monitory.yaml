@@ -16,18 +16,18 @@ jobs:
   test-logic:
     runs-on: ubuntu-latest
     
-    # 1. Декларираме Redis като услуга (Service container)
-    services:
-      redis:
-        image: redis:alpine
-        ports:
-          - 6379:6379
-        # Опционално: добавяме healthcheck, за да сме сигурни, че Redis е напълно готов преди тестовете
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
+    # 1. Декларираме Redis като услуга (Service container) - Това е само ако нямаме вече контейнер с работеща база
+    # services:
+    #   redis:
+    #     image: redis:alpine
+    #     ports:
+    #       - 6379:6379
+    #     # Опционално: добавяме healthcheck, за да сме сигурни, че Redis е напълно готов преди тестовете
+    #     options: >-
+    #       --health-cmd "redis-cli ping"
+    #       --health-interval 10s
+    #       --health-timeout 5s
+    #       --health-retries 5
 
     steps:
       - name: Checkout code
@@ -41,7 +41,7 @@ jobs:
 
       - name: Run Go Tests
         env:          
-          REDIS_HOST: redis 
+          REDIS_HOST: 192.168.56.12
         run: |
           cd services/monitor
           go mod tidy
@@ -95,6 +95,6 @@ jobs:
         run: |
           hash=${{ gitea.sha }}
           export MONITOR_TAG=${hash::10}
-          helm upgrade --install ${{ env.RELEASE_NAME }} ./charts/task-manager  --reuse-values --set monitor.tag=$MONITOR_TAG --rollback-on-failure --timeout 5m 
+          helm upgrade --install ${{ env.RELEASE_NAME }} ./charts/monitor  --reuse-values --set monitor.tag=$MONITOR_TAG --atomic --timeout 5m --wait 
 
 

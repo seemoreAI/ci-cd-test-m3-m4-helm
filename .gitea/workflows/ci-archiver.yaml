@@ -31,8 +31,9 @@ jobs:
         run: |
           cd services/archiver 
           ./mvnw test
-          
+
   build-images:
+    needs: test-logic # This is our "Quality Gate"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
@@ -79,6 +80,6 @@ jobs:
         run: |
           hash=${{ gitea.sha }}
           export ARCHIVER_TAG=${hash::10}
-          helm upgrade --install ${{ env.RELEASE_NAME }} ./charts/task-manager  --reuse-values --set archiver.tag=$ARCHIVER_TAG --rollback-on-failure --timeout 5m 
+          helm upgrade --install ${{ env.RELEASE_NAME }} ./charts/archiver  --reuse-values --set archiver.tag=$ARCHIVER_TAG --atomic --timeout 5m --wait --wait  
 
 

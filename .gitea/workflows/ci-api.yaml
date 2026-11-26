@@ -82,6 +82,6 @@ jobs:
         run: |
           hash=${{ gitea.sha }}
           export API_TAG=${hash::10}
-          helm upgrade --install ${{ env.RELEASE_NAME }} ./charts/task-manager  --reuse-values --set api.tag=$API_TAG --rollback-on-failure --timeout 5m 
+          helm upgrade --install ${{ env.RELEASE_NAME }} ./charts/api  --reuse-values --set api.tag=$API_TAG --atomic --timeout 5m --wait
 
 
