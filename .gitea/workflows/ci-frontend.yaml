@@ -59,7 +59,9 @@ jobs:
 
       - name: Deploy
         run: |
-          hash=${{env.GITHUB_SHA}}
+          hash=${{ gitea.sha }}
           export FRONTEND_TAG=${hash::10}
+          MSG="Deploy #${{ gitea.run_number }} - Commit: ${{ gitea.sha }} by ${{ gitea.actor }}"
           kubectl set image deployment/task-manager-frontend frontend=${{ env.DOCKER_REGISTRY_URL }}/${{ env.DOCKER_IMAGE_NAME }}:$FRONTEND_TAG
+          kubectl annotate deployment/task-manager-frontend kubernetes.io/change-cause="$MSG" --overwrite
           kubectl rollout status deployment/task-manager-frontend --timeout=60s
