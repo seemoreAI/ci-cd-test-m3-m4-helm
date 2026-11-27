@@ -32,7 +32,7 @@ func main() {
 		Addr: redisAddr,
 	})
 
-	// Health check endpoint (Integration check)
+	// Health check endpoint - in this case, we check if Redis is reachable
 	app.Get("/health", func(c *fiber.Ctx) error {
 		err := rdb.Ping(ctx).Err()
 		if err != nil {
