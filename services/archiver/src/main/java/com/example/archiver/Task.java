@@ -16,7 +16,7 @@ public class Task {
         this.status = status;
     }
 
-    // Getters and Setters
+    // Getters and Setters for the fields
     public String getId() { return id; }
     public String getTitle() { return title; }
     public String getPriority() { return priority; }
