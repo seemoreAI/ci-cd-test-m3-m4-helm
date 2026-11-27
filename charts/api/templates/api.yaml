@@ -13,7 +13,7 @@ spec:
     - containerPort: 5000
     env:
     - name: REDIS_HOST
-      value: "{{ .Release.Name }}-db"
+      value: "{{ .Values.global.appPrefix }}-db"
 ---
 apiVersion: v1
 kind: Service
